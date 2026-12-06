@@ -91,7 +91,7 @@ mg.fillStyle=t==1?(b=='d'?'#8a9a3a':'#1f4d25'):t==2?'#2f6fb0':t>4?'#e8c040':t==3
 function paintDeco(){const dr=(n,x,y)=>{const i=IMG[n];wg.drawImage(i,x-i.width/2|0,y-i.height|0)};
 for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++)if(M[y][x]==0&&!inS(x*T,y*T)){const r=R(),b=bio(x,y);if(b=='f'&&r<.05)dr(pr(['flow1','flow2']),x*T+8,y*T+12);else if(r<.065)dr('rock_c',x*T+8,y*T+13);else if(r<.072)dr('rock_b',x*T+8,y*T+14);else if(b=='d'&&r<.09)dr('bush',x*T+8,y*T+14)}
 TR.sort((a,b)=>a[1]-b[1]);for(const[x,y]of TR){const b=bio(x,y);dr(b=='f'?pr(['tree_a','tree_a','tree_b','tree_c']):b=='s'?pr(['pine_a','pine_b']):b=='w'?pr(['dead1','dead2','dead1','tree_c']):pr(['cactus','cactus','palm']),x*T+8+(R()*4-2|0),y*T+T)}
-for(const b of B){const i=IMG[b.s];wg.drawImage(i,b.x*T+(b.w*T-i.width)/2|0,(b.y+b.h)*T-i.height+4)}
+for(const b of B){if(b.destroyed)continue;const i=IMG[b.s];wg.drawImage(i,b.x*T+(b.w*T-i.width)/2|0,(b.y+b.h)*T-i.height+4)}
 for(const d of BD){wg.fillStyle='#5a3a1c';wg.fillRect(d.x-1,d.y-4,2,8);wg.fillStyle='#8a6a3a';wg.fillRect(d.x-8,d.y-14,16,11);wg.fillStyle='#f0e0b0';wg.fillRect(d.x-6,d.y-12,12,7);wg.fillStyle='#a33';wg.fillRect(d.x-4,d.y-10,3,1);wg.fillRect(d.x-4,d.y-8,8,1)}
 for(const[n,x,y]of[['fruit',61,75],['wagon',98,78],['barrel',63,72],['barrel',89,72],['barrel',73,88],['torch',60,80],['torch',60,82],['torch',101,80],['torch',101,82],['spit',30,128],['barrel',28,127],['chest',33,130],['torch',27,124],['torch',78,30],['torch',82,30],['barrel',76,29],['fruit',132,90],['wagon',147,79],['torch',131,86],['camp',140,142],['torch',134,136],['torch',150,136],['torch',134,150],['torch',150,150],['rock_a',138,134]])if(IMG[n])dr(n,x*T+8,y*T+13)}
 // ---- events sprites
@@ -241,7 +241,7 @@ add(mk('button','关闭',close))}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==' '||k.startsWith('arrow'))e.preventDefault();if(open&&/input|select/i.test(e.target.tagName))return;KS[k]=1;if(!run)return;
 if(k=='`'||k=='f2'){open&&!cur?close():(!open&&cheat());return}
 if(open){if(k=='escape'||k=='k'||k=='q')close();return}
-if(k=='e')inter();if(k=='1')sk(0);if(k=='2')sk(1);if(k=='3')sk(2);if(k=='4')sk(3);if(k=='5')sk(4);if(k=='6')sk(5);if(k=='h')use('pot');if(k=='g')use('pur');if(k=='k')skillMenu();if(k=='q')questMenu(0)});
+if(k=='e')inter();if(k=='x')destroyNearbyBuilding();if(k=='1')sk(0);if(k=='2')sk(1);if(k=='3')sk(2);if(k=='4')sk(3);if(k=='5')sk(4);if(k=='6')sk(5);if(k=='h')use('pot');if(k=='g')use('pur');if(k=='k')skillMenu();if(k=='q')questMenu(0)});
 addEventListener('keyup',e=>KS[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in KS)KS[k]=0});
 // ---- step
 function step(dt){let ax=(KS.d||KS.arrowright?1:0)-(KS.a||KS.arrowleft?1:0),ay=(KS.s||KS.arrowdown?1:0)-(KS.w||KS.arrowup?1:0);
@@ -293,7 +293,7 @@ if(IN){drawIn(w,h);hud(w,h);return}
 const vw=w/S,vh=h/S,cx=cl(P.x-vw/2,0,WP-vw)|0,cy=cl(P.y-vh/2,0,WP-vh)|0,X=x=>(x-cx)*S,Y=y=>(y-cy)*S;
 g.fillStyle='#0b1510';g.fillRect(0,0,w,h);g.drawImage(WB,cx,cy,vw,vh,0,0,w,h);
 for(const o of EVL)if(!o.d&&Math.abs(o.x-P.x)<vw&&Math.abs(o.y-P.y)<vh)drawEv(o,X,Y);
-g.font=FONT(11);for(const b of B){if(Math.abs(b.x*T-P.x)>vw||Math.abs(b.y*T-P.y)>vh)continue;const i=IMG[b.s];txt(b.n,X(b.x*T+b.w*8),Y((b.y+b.h)*T-i.height+4)-4*D,'#f0c040','center')}
+g.font=FONT(11);for(const b of B){if(b.destroyed)continue;if(Math.abs(b.x*T-P.x)>vw||Math.abs(b.y*T-P.y)>vh)continue;const i=IMG[b.s];txt(b.n,X(b.x*T+b.w*8),Y((b.y+b.h)*T-i.height+4)-4*D,'#f0c040','center')}
 for(const d of BD)if(Math.abs(d.x-P.x)<vw&&Math.abs(d.y-P.y)<vh)txt('任务板',X(d.x),Y(d.y-16),'#ffe58a','center');
 for(const c of CP)drawCp(c,X(c.x),Y(c.y),S);
 for(const e of [...E,P].sort((a,b)=>a.y-b.y)){const sx=X(e.x),sy=Y(e.y);if(sx<-30*S||sx>w+30*S||sy<-30*S||sy>h+30*S)continue;const k=e===P?(P.form||'hero'):e.k;
@@ -306,6 +306,107 @@ g.fillStyle=VG;g.fillRect(0,0,w,h);if(P.form){g.fillStyle='rgba(120,40,160,.12)'
 g.font=FONT(12);for(const f of F)txt(''+f.t,X(f.x),Y(f.y),f.c,'center');
 const nb=nearB(),bd=nearBd();if((nb||bd)&&!open){g.font=FONT(13);txt((TOUCH?'点「互动」':'按 E ')+(bd?'查看任务板':(nb.r?'进入「':'使用「')+nb.n+'」'),w/2,h-58*D,'#f0c040','center')}
 hud(w,h)}
+
+// /* CODEX_ENHANCEMENTS_V1 */
+// NPC：记忆、警戒、撤退、协同与巡逻状态（保留原有战斗结算）
+const _baseAI = ai;
+ai = function(e, dt) {
+  if (e.hp <= 0 || e.down > 0) return _baseAI(e, dt);
+  e._brain = (e._brain || 0) - dt;
+  const dP = dist(e, P);
+  const hostile = foe(e, P);
+  if (hostile && dP < (e.boss ? 220 : 155)) {
+    e._alert = 240;
+    e._memoryX = P.x; e._memoryY = P.y;
+    e._memoryT = 240;
+    e._mood = dP < 42 ? 'combat' : 'alert';
+  } else if (e._memoryT > 0) {
+    e._memoryT -= dt;
+    e._mood = 'search';
+  } else {
+    e._mood = 'idle';
+  }
+  // 低生命值单位会尝试拉开距离；精英和 Boss 更坚定
+  if (hostile && dP < 75 && e.hp < e.mhp * (e.elite ? .16 : .24) && !e.boss && !e._retreatLock) {
+    const a = Math.atan2(e.y - P.y, e.x - P.x);
+    const speed = Math.max(1, e.s * 1.25) * dt;
+    mv(e, Math.cos(a) * speed, Math.sin(a) * speed);
+    e._retreatLock = 22;
+    e.ht -= dt; e.cd -= dt;
+    return;
+  }
+  if (e._retreatLock > 0) e._retreatLock -= dt;
+  // 搜索最后发现玩家的位置，而不是立刻恢复随机游走
+  if (!hostile && e._memoryT > 0 && e._brain <= 0 && e.team !== 'a') {
+    e._brain = 18;
+    const a = Math.atan2(e._memoryY - e.y, e._memoryX - e.x);
+    if (Math.hypot(e._memoryX-e.x,e._memoryY-e.y) > 20) {
+      const ox=e.x, oy=e.y;
+      mv(e, Math.cos(a)*e.s*.65*dt, Math.sin(a)*e.s*.65*dt);
+      if (e.x===ox && e.y===oy) { e._memoryT=0; e._mood='idle'; }
+    } else e._memoryT=0;
+  }
+  // 友方会靠近玩家周围的威胁，形成护卫队形
+  if (e.team === 'a' && dP > 42 && dP < 260 && e._brain <= 0) {
+    e._brain = 12;
+    e.hx = P.x + (Math.random()-.5)*44;
+    e.hy = P.y + (Math.random()-.5)*44;
+  }
+  _baseAI(e, dt);
+};
+// 建筑耐久与拆毁：X 键 / 触屏「拆毁」按钮，原地图主分支不受影响
+let _buildingActionCD = 0;
+function destroyNearbyBuilding() {
+  if (IN) return toast('室内不能拆毁建筑');
+  if (_buildingActionCD > 0) return;
+  const b = B.filter(v => !v.destroyed)
+    .map(v => ({b:v,d:dist(P,{x:(v.x+v.w/2)*T,y:(v.y+v.h/2)*T})}))
+    .sort((a,b)=>a.d-b.d)[0];
+  if (!b || b.d > 48) return toast('靠近建筑后再按 X 拆毁');
+  const v=b.b;
+  if (v.hp == null) { v.maxHp = 100 + v.w*v.h*5; v.hp=v.maxHp; }
+  const damage = Math.max(12, Math.round(20 + P.atk*1.8));
+  v.hp = Math.max(0, v.hp-damage);
+  _buildingActionCD=18;
+  fx(2, P.x, P.y-7, 22, 18, 0, 1);
+  fl((v.x+v.w/2)*T,(v.y+v.h/2)*T-16,'-'+damage,'#ffd36a');
+  if (v.hp > 0) {
+    toast(v.n+'耐久 '+v.hp+'/'+v.maxHp);
+    return;
+  }
+  v.destroyed=true;
+  // 清除建筑占地，保留门口通道
+  for(let y=v.y;y<v.y+v.h;y++) for(let x=v.x;x<v.x+v.w;x++) {
+    M[y][x]=0;
+    const px=x*T, py=y*T, bioType=bio(x,y);
+    wg.fillStyle=PAL[bioType][(x*7+y*13)%3];
+    wg.fillRect(px,py,T,T);
+    mg.fillStyle=PAL[bioType][0]; mg.fillRect(x,y,1,1);
+  }
+  M[v.dy][v.dx]=3; M[v.y+v.h][v.dx]=3; M[v.y+v.h+1][v.dx]=3;
+  for(const [x,y] of [[v.dx,v.dy],[v.dx,v.y+v.h],[v.dx,v.y+v.h+1]]) {
+    if(y>=0&&y<W){wg.fillStyle='#c88858';wg.fillRect(x*T,y*T,T,T);mg.fillStyle='#c88858';mg.fillRect(x,y,1,1);}
+  }
+  P.gold += 5 + (v.w*v.h|0);
+  toast('「'+v.n+'」已被摧毁！获得建筑材料');
+}
+const _nearBuilding = nearB;
+nearB = () => B.find(b=>!b.destroyed && dist(P,{x:b.dx*T+8,y:b.dy*T+8})<24);
+const _oldKeyHandler = null;
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='x' && run && !open){e.preventDefault();destroyNearbyBuilding();}});
+const _oldStepForBuild = step;
+step = function(dt) { _buildingActionCD=Math.max(0,_buildingActionCD-dt); _oldStepForBuild(dt); };
+const _oldDrawForBuild = draw;
+draw = function() { _oldDrawForBuild(); };
+if (typeof ACT !== 'undefined') ACT.x=destroyNearbyBuilding;
+const _touchBuildButton = document.createElement('button');
+_touchBuildButton.textContent='拆毁';
+_touchBuildButton.dataset.k='x';
+_touchBuildButton.setAttribute('aria-label','拆毁附近建筑');
+_touchBuildButton.style.cssText='font:inherit;padding:8px 12px;margin:4px;background:#563b2b;color:#fff;border:1px solid #d5a45c;border-radius:6px;';
+const _touchPanel=document.getElementById('tc');
+if(_touchPanel) _touchPanel.append(_touchBuildButton);
+
 function loop(now){const dt=Math.min(3,(now-last)/16.67||1);last=now;if(run&&!open)step(dt);draw();tcu();requestAnimationFrame(loop)}
 // ---- touch
 const TOUCH=matchMedia('(pointer:coarse)').matches;let jx=0,jy=0,jid=null;
