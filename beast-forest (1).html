@@ -201,7 +201,7 @@ for(const[l,fn,dis]of o.i){const b=document.createElement('button');b.textConten
 const b=document.createElement('button');b.textContent='离开';b.onclick=close;m.append(b)}
 function close(){cur=null;open=0;m.hidden=1;$('ch').hidden=1}
 // ---- buildings & interiors
-const nearB=()=>B.find(b=>dist(P,{x:b.dx*T+8,y:b.dy*T+8})<24),nearBd=()=>BD.find(d=>dist(P,d)<24);
+const nearB=()=>B.find(b=>!b.destroyed&&dist(P,{x:b.dx*T+8,y:b.dy*T+8})<24),nearBd=()=>BD.find(d=>dist(P,d)<24);
 const ROOMS={tavern:{img:'room_tavern',walk:[[24,114,283,154],[124,150,153,164]],block:[[20,96,105,134],[62,138,110,158],[118,95,206,112],[225,95,252,112],[108,128,126,150],[255,128,285,152]],start:[138,147],exit:[124,158,153,170],
 npcs:[{x:150,y:106,r:32,type:'inn',nm:'老板娘',baked:1},{x:268,y:150,r:36,type:'shop',nm:'红发少女',baked:1}],objs:[{x:238,y:116,r:24,nm:'壁炉',fn:()=>{P.hp=Math.min(P.mhp,P.hp+P.mhp*.2);toast('壁炉很暖和，恢复了一些生命')}}]},
 home:{img:'room_home',walk:[[22,92,104,162],[104,122,124,150],[120,72,272,164],[182,160,222,198]],block:[[20,78,50,118],[50,76,88,100],[62,118,82,148],[120,142,160,162],[188,108,252,138]],start:[202,186],exit:[182,192,222,202],
@@ -390,15 +390,12 @@ function destroyNearbyBuilding() {
   P.gold += 5 + (v.w*v.h|0);
   toast('「'+v.n+'」已被摧毁！获得建筑材料');
 }
-const _nearBuilding = nearB;
-nearB = () => B.find(b=>!b.destroyed && dist(P,{x:b.dx*T+8,y:b.dy*T+8})<24);
 const _oldKeyHandler = null;
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='x' && run && !open){e.preventDefault();destroyNearbyBuilding();}});
 const _oldStepForBuild = step;
 step = function(dt) { _buildingActionCD=Math.max(0,_buildingActionCD-dt); _oldStepForBuild(dt); };
 const _oldDrawForBuild = draw;
 draw = function() { _oldDrawForBuild(); };
-if (typeof ACT !== 'undefined') ACT.x=destroyNearbyBuilding;
 const _touchBuildButton = document.createElement('button');
 _touchBuildButton.textContent='拆毁';
 _touchBuildButton.dataset.k='x';
